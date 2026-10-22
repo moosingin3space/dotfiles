@@ -19,6 +19,15 @@ if [[ "${DOTFILES_SKIP_MISE:-0}" != "1" ]]; then
   (cd /tmp && mise install)
 fi
 
+mkdir -p "$HOME/.local/bin"
+ln -sfT "$repo_root/scripts/bun-cache-backend.py" "$HOME/.local/bin/bun-cache-backend"
+bun_wrapper="$HOME/.local/bin/bun"
+if [[ -e "$bun_wrapper" && "$(readlink "$bun_wrapper" 2>/dev/null || true)" != "$repo_root/scripts/bun-wrapper" ]]; then
+  printf 'Cannot install Bun wrapper over existing file: %s\n' "$bun_wrapper" >&2
+  exit 1
+fi
+ln -sfT "$repo_root/scripts/bun-wrapper" "$bun_wrapper"
+
 mkdir -p $HOME/.config/helix/themes
 ln -sf "$repo_root/helix.toml" "$HOME/.config/helix/config.toml"
 ln -sf "$repo_root/themes/helix-lucario.toml" "$HOME/.config/helix/themes/lucario.toml"

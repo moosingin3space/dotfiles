@@ -50,11 +50,21 @@ test -f $HOME/.amp/bin/amp && fish_add_path $HOME/.amp/bin
 ###
 
 # Added by Antigravity CLI installer
-set -gx PATH "/var/home/moosnat/.local/bin" $PATH
+set -gx PATH "$HOME/.local/bin" $PATH
 
 # bun
 set --export BUN_INSTALL "$HOME/.bun"
 set --export PATH $BUN_INSTALL/bin $PATH
+
+### Use Bun's --backend option only when ~/src and its cache share CoW storage.
+### Bun doesn't currently support setting this backend in bunfig.toml.
+set -e BUN_DOTFILES_COPYFILE
+if command -q uv; and test -x "$HOME/.local/bin/bun-cache-backend"
+    if uv run --quiet --script "$HOME/.local/bin/bun-cache-backend" --check
+        set -gx BUN_DOTFILES_COPYFILE 1
+    end
+end
+fish_add_path --move --prepend "$HOME/.local/bin"
 
 # Yazi
 function y
