@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+wrapper=${BASH_SOURCE[0]}
+real_bun=
+IFS=: read -r -a path_entries <<< "${PATH:-}"
+for directory in "${path_entries[@]}"; do
+  candidate="${directory:-.}/bun"
+  if [[ -x "$candidate" && ! "$candidate" -ef "$wrapper" ]]; then
+    real_bun=$candidate
+    break
+  fi
+done
+
+if [[ -z "$real_bun" ]]; then
+  printf 'bun wrapper: no Bun executable found later in PATH\n' >&2
+  exit 127
+fi
+
+if [[ "${BUN_DOTFILES_COPYFILE:-}" == 1 ]]; then
+  case "${1:-}" in
+    install|i|ci|add|a|remove|rm|update|up|patch)
+      for argument in "$@"; do
+        if [[ "$argument" == --backend || "$argument" == --backend=* ]]; then
+          exec "$real_bun" "$@"
+        fi
+      done
+      exec "$real_bun" "$@" --backend=copyfile
+      ;;
+  esac
+fi
+
+exec "$real_bun" "$@"
