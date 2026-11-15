@@ -66,9 +66,14 @@ elif command -v node >/dev/null 2>&1; then
   '
 fi
 
-mkdir -p $HOME/.config/glow
-ln -sf "$repo_root/glow.yml" "$HOME/.config/glow/glow.yml"
-ln -sf "$repo_root/themes/glow-lucario.json" "$HOME/.config/glow/lucario.json"
+glow_config_dir="$HOME/.config/glow"
+mkdir -p "$glow_config_dir"
+ln -sf "$repo_root/themes/glow-lucario.json" "$glow_config_dir/lucario.json"
+glow_config_tmp="$(mktemp "$glow_config_dir/glow.yml.XXXXXX")"
+while IFS= read -r line || [[ -n "$line" ]]; do
+  printf '%s\n' "${line//\$HOME/$HOME}"
+done < "$repo_root/glow.yml" > "$glow_config_tmp"
+mv "$glow_config_tmp" "$glow_config_dir/glow.yml"
 
 mkdir -p "$HOME/.config/leaf"
 ln -sf "$repo_root/leaf.toml" "$HOME/.config/leaf/config.toml"
