@@ -5,7 +5,7 @@ mr-boxington = "2.0.1"
 go = "1.27.5"
 zig = "0.17.1"
 "cargo:cargo-binstall" = "1.31.0"
-"cargo:zizmor" = "1.33.1"
+"cargo:zizmor" = "1.34.0"
 "cargo:cargo-zigbuild" = "0.24.1"
 "cargo:cargo-xwin" = "0.24.2"
 # Homebrew's mise 2026.9.1 still resolves the pre-transfer jdx/aube registry
